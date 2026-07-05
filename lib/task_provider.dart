@@ -1,47 +1,92 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 
-// 1. The Blueprint to hold both the counter and the change log
-class CounterState {
-  final int value;
-  final int totalChanges;
+// --- Typedef ---
+typedef HistoryList = List<String>;
 
-  CounterState({required this.value, required this.totalChanges});
+// --- Enum ---
+enum CounterAction { increment, decrement, reset }
+
+// --- Abstract Class ---
+abstract class CounterBase {
+  int get value;
+  int get totalChanges;
 }
 
-// 2. The Riverpod Notifier Engine
-class CounterNotifier extends Notifier<CounterState> {
+// --- Mixin ---
+mixin AppLogger {
+  void log(String message) {
+    if (kDebugMode) {
+      print('[CounterApp] $message');
+    }
+  }
+}
 
+// --- Class with final, Null Safety, and Factory Method ---
+class CounterState implements CounterBase {
   @override
-  CounterState build() {
-    return CounterState(value: 0, totalChanges: 0);
+  final int value;
+  @override
+  final int totalChanges;
+  final DateTime? lastChanged; // Nullable type
+
+  const CounterState({
+    required this.value,
+    required this.totalChanges,
+    this.lastChanged,
+  });
+
+  // Factory Method
+  factory CounterState.initial() {
+    return const CounterState(value: 0, totalChanges: 0);
   }
 
-  // Action: Increment value and log the change
-  void increment() {
-    state = CounterState(
-      value: state.value + 1,
-      totalChanges: state.totalChanges + 1,
-    );
-  }
-
-  // Action: Decrement value and log the change
-  void decrement() {
-    state = CounterState(
-      value: state.value - 1,
-      totalChanges: state.totalChanges + 1,
-    );
-  }
-
-  // Action: Reset value back to zero and log the change
-  void reset() {
-    state = CounterState(
-      value: 0,
-      totalChanges: state.totalChanges + 1,
-    );
+  // Generics example
+  T fold<T>(T Function(int v, int c) folder) {
+    return folder(value, totalChanges);
   }
 }
 
-// 3. The Global Provider matching your current file import
-final counterProvider = NotifierProvider<CounterNotifier, CounterState>(() {
-  return CounterNotifier();
-});
+// --- Extension Method ---
+extension CounterStateExtension on CounterState {
+  String get summary => 'Value: $value, Changes: $totalChanges';
+}
+
+// --- Provider implementing Abstract class and using Mixin ---
+class CounterProvider extends ChangeNotifier with AppLogger {
+  CounterState _state = CounterState.initial();
+  final HistoryList _history = [];
+
+  CounterState get state => _state;
+  HistoryList get history => List.unmodifiable(_history);
+
+  int get value => _state.value;
+  int get totalChanges => _state.totalChanges;
+
+  void _applyAction(CounterAction action) {
+    int newValue = _state.value;
+    
+    // Control Flow
+    switch (action) {
+      case CounterAction.increment:
+        newValue++;
+      case CounterAction.decrement:
+        newValue--;
+      case CounterAction.reset:
+        newValue = 0;
+    }
+
+    _state = CounterState(
+      value: newValue,
+      totalChanges: _state.totalChanges + 1,
+      lastChanged: DateTime.now(),
+    );
+    
+    _history.add('${action.name.toUpperCase()} performed at ${_state.lastChanged}');
+    log('State updated to ${action.name}: $newValue');
+    notifyListeners();
+  }
+
+  void increment() => _applyAction(CounterAction.increment);
+  void decrement() => _applyAction(CounterAction.decrement);
+  void reset() => _applyAction(CounterAction.reset);
+}

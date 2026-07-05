@@ -1,84 +1,97 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'task_provider.dart'; // This keeps your existing file connection intact
+import 'package:provider/provider.dart';
+import 'task_provider.dart';
 
-class TaskScreen extends ConsumerWidget {
+class TaskScreen extends StatelessWidget {
   const TaskScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Listen to our counter provider
-    final counterState = ref.watch(counterProvider);
+  Widget build(BuildContext context) {
+    // Using final and Provider
+    final provider = context.watch<CounterProvider>();
+    final state = provider.state;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('State Mutation Tracker'),
+        title: const Text('Advanced Dart Counter'),
         backgroundColor: Colors.deepPurple,
         foregroundColor: Colors.white,
       ),
-      body: Center(
+      body: SingleChildScrollView(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            const SizedBox(height: 40),
             const Text(
               'Current Counter Value:',
-              style: TextStyle(fontSize: 16, color: Colors.grey, fontWeight: FontWeight.w500),
+              style: TextStyle(fontSize: 16, color: Colors.grey),
             ),
             Text(
-              '${counterState.value}',
-              style: const TextStyle(fontSize: 72, fontWeight: FontWeight.bold, color: Colors.deepPurple),
+              '${state.value}',
+              style: const TextStyle(fontSize: 72, fontWeight: FontWeight.bold),
+            ),
+            
+            // Extension usage
+            Text(
+              state.summary,
+              style: const TextStyle(color: Colors.blueGrey),
             ),
 
-            const SizedBox(height: 40),
+            const SizedBox(height: 20),
 
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.deepPurple.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: Colors.deepPurple.withOpacity(0.2)),
+            // Control Flow in Collections (if)
+            if (state.totalChanges > 0)
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Chip(
+                  label: Text('Last change: ${state.lastChanged?.toString().split('.').first ?? "N/A"}'),
+                  backgroundColor: Colors.amber.shade100,
+                ),
               ),
-              child: Text(
-                'Total Times State Changed: ${counterState.totalChanges}',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.deepPurple),
-              ),
-            ),
 
-            const SizedBox(height: 50),
+            const SizedBox(height: 30),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                ElevatedButton.icon(
-                  onPressed: () => ref.read(counterProvider.notifier).decrement(),
-                  icon: const Icon(Icons.remove),
-                  label: const Text('Minus'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red.shade100,
-                    foregroundColor: Colors.red.shade700,
-                    elevation: 0,
-                  ),
+                ElevatedButton(
+                  onPressed: () => context.read<CounterProvider>().decrement(),
+                  child: const Text('Minus'),
                 ),
                 const SizedBox(width: 20),
-                ElevatedButton.icon(
-                  onPressed: () => ref.read(counterProvider.notifier).increment(),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Plus'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green.shade100,
-                    foregroundColor: Colors.green.shade700,
-                    elevation: 0,
-                  ),
+                ElevatedButton(
+                  onPressed: () => context.read<CounterProvider>().increment(),
+                  child: const Text('Plus'),
                 ),
               ],
+            ),
+
+            const Divider(height: 60),
+            const Text('Action History:', style: TextStyle(fontWeight: FontWeight.bold)),
+            
+            // Control Flow in Collections (for and if)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                children: [
+                  for (var log in provider.history.reversed.take(5))
+                    ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.history, size: 16),
+                      title: Text(log),
+                    ),
+                  if (provider.history.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(20.0),
+                      child: Text('No actions yet.', style: TextStyle(fontStyle: FontStyle.italic)),
+                    ),
+                ],
+              ),
             ),
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => ref.read(counterProvider.notifier).reset(),
-        backgroundColor: Colors.amber.shade700,
-        foregroundColor: Colors.white,
+        onPressed: () => context.read<CounterProvider>().reset(),
         child: const Icon(Icons.refresh),
       ),
     );
