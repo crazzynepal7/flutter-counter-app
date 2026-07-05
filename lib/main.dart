@@ -4,12 +4,20 @@ import 'task_screen.dart';
 
 void main() {
   runApp(
-    // The ProviderScope activates Riverpod for your entire Flutter app
     const ProviderScope(
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: TaskScreen(),
-      ),
+      child: MyApp(),
     ),
   );
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: TaskScreen(),
+    );
+  }
 }

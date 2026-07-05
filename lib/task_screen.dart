@@ -34,9 +34,9 @@ class TaskScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               decoration: BoxDecoration(
-                color: Colors.deepPurple.withOpacity(0.1),
+                color: Colors.deepPurple.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: Colors.deepPurple.withOpacity(0.2)),
+                border: Border.all(color: Colors.deepPurple.withValues(alpha: 0.2)),
               ),
               child: Text(
                 'Total Times State Changed: ${counterState.totalChanges}',
