@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
+import 'task_provider.dart';
 import 'task_screen.dart';
 
 void main() {
   runApp(
-    const ProviderScope(
-      child: MyApp(),
+    ChangeNotifierProvider(
+      create: (context) => CounterProvider(),
+      child: const MyApp(),
     ),
   );
 }

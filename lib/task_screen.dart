@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'task_provider.dart'; // This keeps your existing file connection intact
+import 'package:provider/provider.dart';
+import 'task_provider.dart';
 
-class TaskScreen extends ConsumerWidget {
+class TaskScreen extends StatelessWidget {
   const TaskScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     // Listen to our counter provider
-    final counterState = ref.watch(counterProvider);
+    final counterProvider = context.watch<CounterProvider>();
 
     return Scaffold(
       appBar: AppBar(
@@ -25,7 +25,7 @@ class TaskScreen extends ConsumerWidget {
               style: TextStyle(fontSize: 16, color: Colors.grey, fontWeight: FontWeight.w500),
             ),
             Text(
-              '${counterState.value}',
+              '${counterProvider.value}',
               style: const TextStyle(fontSize: 72, fontWeight: FontWeight.bold, color: Colors.deepPurple),
             ),
 
@@ -39,7 +39,7 @@ class TaskScreen extends ConsumerWidget {
                 border: Border.all(color: Colors.deepPurple.withValues(alpha: 0.2)),
               ),
               child: Text(
-                'Total Times State Changed: ${counterState.totalChanges}',
+                'Total Times State Changed: ${counterProvider.totalChanges}',
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.deepPurple),
               ),
             ),
@@ -50,7 +50,7 @@ class TaskScreen extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 ElevatedButton.icon(
-                  onPressed: () => ref.read(counterProvider.notifier).decrement(),
+                  onPressed: () => context.read<CounterProvider>().decrement(),
                   icon: const Icon(Icons.remove),
                   label: const Text('Minus'),
                   style: ElevatedButton.styleFrom(
@@ -61,7 +61,7 @@ class TaskScreen extends ConsumerWidget {
                 ),
                 const SizedBox(width: 20),
                 ElevatedButton.icon(
-                  onPressed: () => ref.read(counterProvider.notifier).increment(),
+                  onPressed: () => context.read<CounterProvider>().increment(),
                   icon: const Icon(Icons.add),
                   label: const Text('Plus'),
                   style: ElevatedButton.styleFrom(
@@ -76,7 +76,7 @@ class TaskScreen extends ConsumerWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => ref.read(counterProvider.notifier).reset(),
+        onPressed: () => context.read<CounterProvider>().reset(),
         backgroundColor: Colors.amber.shade700,
         foregroundColor: Colors.white,
         child: const Icon(Icons.refresh),
