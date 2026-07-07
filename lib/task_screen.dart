@@ -30,10 +30,16 @@ class TaskScreen extends StatelessWidget {
               style: const TextStyle(fontSize: 72, fontWeight: FontWeight.bold),
             ),
             
-            // Extension usage
-            Text(
-              state.summary,
-              style: const TextStyle(color: Colors.blueGrey),
+            // Debugging Practice: 
+            // 1. Put a breakpoint on the line below.
+            // 2. Add 'state.lastChanged' to your Watch List.
+            // 3. Notice it starts as null, then changes when you click 'Plus'.
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Text(
+                'Year: ${state.lastChanged?.year ?? "N/A"}',
+                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
+              ),
             ),
 
             const SizedBox(height: 20),
