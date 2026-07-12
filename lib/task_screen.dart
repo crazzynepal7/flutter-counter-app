@@ -1,21 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'task_provider.dart';
+import 'auth_provider.dart';
 
 class TaskScreen extends StatelessWidget {
   const TaskScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // Using final and Provider
     final provider = context.watch<CounterProvider>();
+    final authProvider = context.watch<AuthProvider>();
     final state = provider.state;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Advanced Dart Counter'),
+        title: Row(
+          children: [
+            if (authProvider.userAvatar != null)
+              CircleAvatar(
+                radius: 18,
+                backgroundImage: NetworkImage(authProvider.userAvatar!),
+              ),
+            const SizedBox(width: 10),
+            Text(authProvider.userName ?? 'Dashboard'),
+          ],
+        ),
         backgroundColor: Colors.deepPurple,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () => context.read<AuthProvider>().logout(),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -30,10 +47,6 @@ class TaskScreen extends StatelessWidget {
               style: const TextStyle(fontSize: 72, fontWeight: FontWeight.bold),
             ),
             
-            // Debugging Practice: 
-            // 1. Put a breakpoint on the line below.
-            // 2. Add 'state.lastChanged' to your Watch List.
-            // 3. Notice it starts as null, then changes when you click 'Plus'.
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: Text(
@@ -44,7 +57,6 @@ class TaskScreen extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-            // Control Flow in Collections (if)
             if (state.totalChanges > 0)
               Padding(
                 padding: const EdgeInsets.all(8.0),
@@ -74,7 +86,6 @@ class TaskScreen extends StatelessWidget {
             const Divider(height: 60),
             const Text('Action History:', style: TextStyle(fontWeight: FontWeight.bold)),
             
-            // Control Flow in Collections (for and if)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
